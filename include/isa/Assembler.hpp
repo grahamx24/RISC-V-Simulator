@@ -3,23 +3,53 @@
 #include <string>
 #include <vector>
 #include <cctype>
+#include <sstream>
+#include <stdint.h>
+#include <stdexcept>
 
 struct Instruction {
     std::string name;
     std::string field0;
     std::string field1;
     std::string field2;
+
+    Instruction(std::string name_in, std::string field0, std::string field1, std::string field2) :
+                name(name_in), field0(field0), field1(field1), field2(field2) {}
+};
+
+enum class Instr_Names {
+    ADD,
+    SUB,
+    AND,
+    OR,
+    XOR,
+    ADDI,
+    ANDI,
+    ORI
 };
 
 class Assembler {
     private:
+        std::unordered_map<std::string, Instr_Names> name_map = {
+            {"add", Instr_Names::ADD},
+            {"sub", Instr_Names::SUB},
+            {"or", Instr_Names::OR},
+            {"xor", Instr_Names::XOR},
+            {"addi", Instr_Names::ADDI}, 
+            {"andi", Instr_Names::ANDI},
+            {"ori", Instr_Names::ORI}
+        };
         // label string -> defined address
         std::unordered_map<std::string, int> labels;
         // store for the second pass
         std::vector<Instruction> instr_lines;
-
-        std::string strip_instr(std::string input_line);
+        //helper function, dealing with text input
+        std::vector<std::string> get_tokens(std::string input_line);
+        uint32_t encode_instr(const Instruction &intr);
+        uint32_t encode_R_type(const Instruction &intr);
+        uint32_t encode_I_type(const Instruction &intr);
     public:
         Assembler();
         void first_pass();
+        void second_pass();
 };
