@@ -60,6 +60,10 @@ uint32_t Assembler::encode_R_type(const Instruction &instr) {
         else if (instr.name == "xor") {
             funct3 = 0b100;
         }
+        else if (instr.name == "sll") {
+            funct3 = 0b001;
+        }
+        
         uint32_t instruction = 0;
         instruction |= opcode;
         instruction |= (rd << 7);
@@ -88,6 +92,9 @@ uint32_t Assembler::encode_I_type(const Instruction &instr) {
         }
         else if (instr.name == "ori") {
             funct3 = 0b110;
+        }
+        else if (instr.name == "xori") {
+            funct3 = 0b100;
         }
 
         uint32_t instruction = 0;
@@ -123,6 +130,10 @@ uint32_t Assembler::encode_instr(const Instruction &instr) {
             return encode_I_type(instr);
         case Instr_Names::ORI:
             return encode_I_type(instr);
+        case Instr_Names::XORI:
+            return encode_I_type(instr);
+        case Instr_Names::SLL:
+            return encode_R_type(instr);
         default:
             std::cout << "Unrecognized instruction\n";
             exit(1);
