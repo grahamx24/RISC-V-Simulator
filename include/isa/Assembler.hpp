@@ -39,6 +39,7 @@ class Assembler {
     private:
         std::unordered_map<std::string, Instr_Names> name_map = {
             {"add", Instr_Names::ADD},
+            {"and", Instr_Names::AND},
             {"sub", Instr_Names::SUB},
             {"or", Instr_Names::OR},
             {"xor", Instr_Names::XOR},
@@ -62,6 +63,8 @@ class Assembler {
         uint32_t encode_instr(const Instruction &intr);
         uint32_t encode_R_type(const Instruction &intr);
         uint32_t encode_I_type(const Instruction &intr);
+        uint32_t get_funct3(const std::string &instr_name);
+        uint32_t get_funct7(const std::string &instr_name);
     public:
         Assembler();
         void first_pass();

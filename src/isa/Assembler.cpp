@@ -18,6 +18,49 @@ bool is_num(std::string s) {
 Assembler::Assembler() {
 }
 
+uint32_t Assembler::get_funct3(const std::string &instr_name) {
+    switch (name_map[instr_name]) {
+        case Instr_Names::AND:
+            return 0b111;
+        case Instr_Names::OR:
+            return 0b110;
+        case Instr_Names::XOR:
+            return 0b100;
+        case Instr_Names::SLL:
+            return 0b001;
+        case Instr_Names::SRL:
+            return 0b101;
+        case Instr_Names::SRA:
+            return 0b101;
+        case Instr_Names::ANDI:
+            return 0b111;
+        case Instr_Names::ORI:
+            return 0b110;
+        case Instr_Names::XORI:
+            return 0b100;
+        case Instr_Names::SLLI:
+            return 0b001;
+        case Instr_Names::SRLI:
+            return 0b101;
+        case Instr_Names::SRAI:
+            return 0b101;
+        default:
+            return 0;
+    }
+
+}
+
+uint32_t Assembler::get_funct7(const std::string &instr_name) {
+    switch (name_map[instr_name]) {
+        case Instr_Names::SUB:
+            return 0b0100000;
+        case Instr_Names::SRA:
+            return 0b0100000;
+        default:
+            return 0;
+    }
+}
+
 void Assembler::first_pass() {
     size_t pc = 0;
     std::string line;
@@ -45,27 +88,12 @@ uint32_t Assembler::encode_R_type(const Instruction &instr) {
         uint32_t r2 = std::stoi(instr.field2);
         uint32_t opcode = 0b0110011;
         
-        uint32_t funct7 = 0;
-        if (instr.name == "sub" || instr.name == "sra") {
-            funct7 = 0b0100000;
-        }
+        uint32_t funct7 = get_funct7(instr.name);
+        // if (instr.name == "sub" || instr.name == "sra") {
+        //     funct7 = 0b0100000;
+        // }
 
-        uint32_t funct3 = 0;
-        if (instr.name == "and") {
-            funct3 = 0b111;
-        }
-        else if (instr.name == "or") {
-            funct3 = 0b110;
-        }
-        else if (instr.name == "xor") {
-            funct3 = 0b100;
-        }
-        else if (instr.name == "sll") {
-            funct3 = 0b001;
-        }
-        else if (instr.name == "srl" || instr.name == "sra") {
-            funct3 = 0b101;
-        }
+        uint32_t funct3 = get_funct3(instr.name);
 
         uint32_t instruction = 0;
         instruction |= opcode;
@@ -89,22 +117,7 @@ uint32_t Assembler::encode_I_type(const Instruction &instr) {
         uint32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
         uint32_t opcode = 0b0010011;
 
-        uint32_t funct3 = 0;
-        if (instr.name == "andi") {
-            funct3 = 0b111;
-        }
-        else if (instr.name == "ori") {
-            funct3 = 0b110;
-        }
-        else if (instr.name == "xori") {
-            funct3 = 0b100;
-        }
-        else if (instr.name == "slli") {
-            funct3 = 0b001;
-        }
-        else if (instr.name == "srli" || instr.name == "srai") {
-            funct3 = 0b101;
-        }
+        uint32_t funct3 = get_funct3(instr.name);
 
         uint32_t instruction = 0;
         instruction |= opcode;
