@@ -30,8 +30,8 @@ void Assembler::first_pass() {
         }
         else {
             //remove commas after field0 and field1
-            tokens[0] = tokens[0].substr(0, tokens[0].size() - 1);
             tokens[1] = tokens[1].substr(0, tokens[1].size() - 1);
+            tokens[2] = tokens[2].substr(0, tokens[2].size() - 1);
             instr_lines.emplace_back(tokens[0], tokens[1], tokens[2], tokens[3]);
             pc += 4;
         }
