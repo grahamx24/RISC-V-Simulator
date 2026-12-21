@@ -27,7 +27,12 @@ enum class Instr_Names {
     ANDI,
     ORI,
     XORI,
-    SLL
+    SLL,
+    SRL,
+    SRA,
+    SLLI,
+    SRLI,
+    SRAI
 };
 
 class Assembler {
@@ -41,7 +46,12 @@ class Assembler {
             {"andi", Instr_Names::ANDI},
             {"ori", Instr_Names::ORI},
             {"xori", Instr_Names::XORI},
-            {"sll", Instr_Names::SLL}
+            {"sll", Instr_Names::SLL},
+            {"srl", Instr_Names::SRL},
+            {"sra", Instr_Names::SRA},
+            {"slli", Instr_Names::SLLI},
+            {"srli", Instr_Names::SRLI},
+            {"srai", Instr_Names::SRAI}
         };
         // label string -> defined address
         std::unordered_map<std::string, int> labels;

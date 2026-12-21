@@ -46,7 +46,7 @@ uint32_t Assembler::encode_R_type(const Instruction &instr) {
         uint32_t opcode = 0b0110011;
         
         uint32_t funct7 = 0;
-        if (instr.name == "sub") {
+        if (instr.name == "sub" || instr.name == "sra") {
             funct7 = 0b0100000;
         }
 
@@ -63,7 +63,10 @@ uint32_t Assembler::encode_R_type(const Instruction &instr) {
         else if (instr.name == "sll") {
             funct3 = 0b001;
         }
-        
+        else if (instr.name == "srl" || instr.name == "sra") {
+            funct3 = 0b101;
+        }
+
         uint32_t instruction = 0;
         instruction |= opcode;
         instruction |= (rd << 7);
@@ -96,12 +99,24 @@ uint32_t Assembler::encode_I_type(const Instruction &instr) {
         else if (instr.name == "xori") {
             funct3 = 0b100;
         }
+        else if (instr.name == "slli") {
+            funct3 = 0b001;
+        }
+        else if (instr.name == "srli" || instr.name == "srai") {
+            funct3 = 0b101;
+        }
 
         uint32_t instruction = 0;
         instruction |= opcode;
         instruction |= (rd << 7);
         instruction |= (funct3 << 12);
         instruction |= (r1 << 15);
+        if (instr.name == "slli" || instr.name == "srli" || instr.name == "srai") {
+            uint32_t shift_type = instr.name == "srai" ? 0b0100000 : 0;
+            uint32_t mask = 31;
+            immediate &= mask;
+            immediate |= (shift_type << 5);
+         }
         instruction |= (immediate << 20); //could be an overflow problem
         
         return instruction;
@@ -134,6 +149,16 @@ uint32_t Assembler::encode_instr(const Instruction &instr) {
             return encode_I_type(instr);
         case Instr_Names::SLL:
             return encode_R_type(instr);
+        case Instr_Names::SRL:
+            return encode_R_type(instr);
+        case Instr_Names::SRA:
+            return encode_R_type(instr);
+        case Instr_Names::SLLI:
+            return encode_I_type(instr);
+        case Instr_Names::SRLI:
+            return encode_I_type(instr);
+        case Instr_Names::SRAI:
+            return encode_I_type(instr);
         default:
             std::cout << "Unrecognized instruction\n";
             exit(1);
