@@ -52,6 +52,10 @@ uint32_t Assembler::get_funct3(const std::string &instr_name) {
             return 0b100;
         case Instr_Names::LHU:
             return 0b101;
+        case Instr_Names::SH:
+            return 0b001;
+        case Instr_Names::SW:
+            return 0b010;
         default:
             return 0;
     }
@@ -188,6 +192,35 @@ uint32_t Assembler::encode_load_type(const Instruction &instr) {
     }
 }
 
+uint32_t Assembler::encode_S_type(const Instruction &instr) {
+    try {
+        uint32_t rd = std::stoi(instr.field0);
+        uint32_t r1 = std::stoi(instr.field1);
+        uint32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
+        uint32_t opcode = 0b0100011;
+        
+        uint32_t mask = 31;
+        uint32_t imm_1 = immediate & mask;
+        immediate = immediate >> 5;
+
+        uint32_t funct3 = get_funct3(instr.name);
+
+        uint32_t instruction = 0;
+        instruction |= opcode;
+        instruction |= (imm_1 << 7);
+        instruction |= (funct3 << 12);
+        instruction |= (r1 << 15);
+        instruction |= (rd << 20);
+        instruction |= (immediate << 25);
+
+        return instruction;
+    }
+    catch (std::invalid_argument) {
+        std::cout << "Unrecognized register\n";
+        exit(1);
+    }
+}
+
 uint32_t Assembler::encode_instr(const Instruction &instr) {
     switch (name_map[instr.name]) {
         case Instr_Names::ADD:
@@ -230,6 +263,12 @@ uint32_t Assembler::encode_instr(const Instruction &instr) {
             return encode_load_type(instr);
         case Instr_Names::LHU:
             return encode_load_type(instr);
+        case Instr_Names::SB:
+            return encode_S_type(instr);
+        case Instr_Names::SH:
+            return encode_S_type(instr);
+        case Instr_Names::SW:
+            return encode_S_type(instr);
         default:
             std::cout << "Unrecognized instruction\n";
             exit(1);
