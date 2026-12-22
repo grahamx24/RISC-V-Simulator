@@ -32,7 +32,12 @@ enum class Instr_Names {
     SRA,
     SLLI,
     SRLI,
-    SRAI
+    SRAI,
+    LB,
+    LH,
+    LW,
+    LBU,
+    LHU
 };
 
 class Assembler {
@@ -52,7 +57,12 @@ class Assembler {
             {"sra", Instr_Names::SRA},
             {"slli", Instr_Names::SLLI},
             {"srli", Instr_Names::SRLI},
-            {"srai", Instr_Names::SRAI}
+            {"srai", Instr_Names::SRAI},
+            {"lb", Instr_Names::LB},
+            {"lh", Instr_Names::LH},
+            {"lw", Instr_Names::LW},
+            {"lbu", Instr_Names::LBU},
+            {"lhu", Instr_Names::LHU}
         };
         // label string -> defined address
         std::unordered_map<std::string, int> labels;
@@ -63,6 +73,7 @@ class Assembler {
         uint32_t encode_instr(const Instruction &intr);
         uint32_t encode_R_type(const Instruction &intr);
         uint32_t encode_I_type(const Instruction &intr);
+        uint32_t encode_load_type(const Instruction &intr);
         uint32_t get_funct3(const std::string &instr_name);
         uint32_t get_funct7(const std::string &instr_name);
     public:

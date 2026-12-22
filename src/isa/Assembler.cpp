@@ -44,6 +44,14 @@ uint32_t Assembler::get_funct3(const std::string &instr_name) {
             return 0b101;
         case Instr_Names::SRAI:
             return 0b101;
+        case Instr_Names::LH:
+            return 0b001;
+        case Instr_Names::LW:
+            return 0b010;
+        case Instr_Names::LBU:
+            return 0b100;
+        case Instr_Names::LHU:
+            return 0b101;
         default:
             return 0;
     }
@@ -70,6 +78,24 @@ void Assembler::first_pass() {
         // found a defined label
         if (tokens.size() == 1) {
             labels[tokens[0]] = pc;
+        }
+        else if (tokens.size() == 3) { // for load instructions
+            //strip comma from field1
+            tokens[1] = tokens[1].substr(0, tokens[1].size() - 1);
+            std::string offset = "";
+            size_t i = 0;
+            while (i < tokens[2].size() && tokens[2][i] != '(') {
+                offset += tokens[2][i];
+                i++;
+            }
+            i++;
+            std::string reg = "";
+            while (i < tokens[2].size() && tokens[2][i] != ')') {
+                reg += tokens[2][i];
+                i++;
+            }
+            instr_lines.emplace_back(tokens[0], tokens[1], reg, offset);
+            pc += 4;
         }
         else {
             //remove commas after field0 and field1
@@ -135,7 +161,29 @@ uint32_t Assembler::encode_I_type(const Instruction &instr) {
         return instruction;
     }
     catch (std::invalid_argument) {
-        std::cout << "Urecognized register\n";
+        std::cout << "Unrecognized register\n";
+        exit(1);
+    }
+}
+
+uint32_t Assembler::encode_load_type(const Instruction &instr) {
+    try {
+        uint32_t rd = std::stoi(instr.field0);
+        uint32_t r1 = std::stoi(instr.field1);
+        uint32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
+        uint32_t opcode = 0b0000011;
+
+        uint32_t funct3 = get_funct3(instr.name);
+        uint32_t instruction = 0;
+        instruction |= opcode;
+        instruction |= (rd << 7);
+        instruction |= (funct3 << 12);
+        instruction |= (r1 << 15);
+        instruction |= (immediate << 20);
+        return instruction;
+    }
+    catch (std::invalid_argument) {
+        std::cout << "Unrecognized register\n";
         exit(1);
     }
 }
@@ -172,6 +220,16 @@ uint32_t Assembler::encode_instr(const Instruction &instr) {
             return encode_I_type(instr);
         case Instr_Names::SRAI:
             return encode_I_type(instr);
+        case Instr_Names::LB:
+            return encode_load_type(instr);
+        case Instr_Names::LH:
+            return encode_load_type(instr);
+        case Instr_Names::LW:
+            return encode_load_type(instr);
+        case Instr_Names::LBU:
+            return encode_load_type(instr);
+        case Instr_Names::LHU:
+            return encode_load_type(instr);
         default:
             std::cout << "Unrecognized instruction\n";
             exit(1);
