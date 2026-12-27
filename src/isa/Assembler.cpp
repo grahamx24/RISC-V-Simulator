@@ -119,9 +119,6 @@ uint32_t Assembler::encode_R_type(const Instruction &instr) {
         uint32_t opcode = 0b0110011;
         
         uint32_t funct7 = get_funct7(instr.name);
-        // if (instr.name == "sub" || instr.name == "sra") {
-        //     funct7 = 0b0100000;
-        // }
 
         uint32_t funct3 = get_funct3(instr.name);
 
@@ -221,7 +218,40 @@ uint32_t Assembler::encode_S_type(const Instruction &instr) {
     }
 }
 
-uint32_t Assembler::encode_instr(const Instruction &instr) {
+uint32_t Assembler::encode_B_type(const Instruction &instr, const uint32_t pc) {
+    try {
+        uint32_t r0 = std::stoi(instr.field0);
+        uint32_t r1 = std::stoi(instr.field1);
+        uint32_t offset = 0;
+        if (is_num(instr.field2)) {
+            offset = std::stoi(instr.field2);
+        }
+        else {
+            uint32_t target = labels[instr.field2];
+            offset = target - pc;
+        }
+        uint32_t opcode = 0b1100011;
+        uint32_t funct3 = get_funct3(instr.name);
+
+        uint32_t instruction = 0;
+        instruction |= opcode;
+        instruction |= ((offset >> 10) & 1) << 7;
+        instruction |= ((offset >> 1) & 15) << 8;
+        instruction |= (funct3 << 12);
+        instruction |= (r0 << 15);
+        instruction |= (r1 << 20);
+        instruction |= ((offset >> 5) & 63) << 25;
+        instruction |= ((offset >> 11) & 1) << 31;
+        
+        return instruction;
+    }
+    catch (std::invalid_argument) {
+        std::cout << "Unrecognized register\n";
+        exit(1);
+    }
+}
+
+uint32_t Assembler::encode_instr(const Instruction &instr, const uint32_t pc) {
     switch (name_map[instr.name]) {
         case Instr_Names::ADD:
             return encode_R_type(instr);
@@ -269,6 +299,8 @@ uint32_t Assembler::encode_instr(const Instruction &instr) {
             return encode_S_type(instr);
         case Instr_Names::SW:
             return encode_S_type(instr);
+        case Instr_Names::BEQ:
+            return encode_B_type(instr, pc);
         default:
             std::cout << "Unrecognized instruction\n";
             exit(1);
@@ -278,7 +310,7 @@ uint32_t Assembler::encode_instr(const Instruction &instr) {
 void Assembler::second_pass() {
     size_t pc = 0;
     for (int i = 0; i < instr_lines.size(); i++) {
-        std::cout << std::hex << encode_instr(instr_lines[pc / 4]) << std::endl;
+        std::cout << std::hex << encode_instr(instr_lines[pc / 4], pc) << std::endl;
         pc += 4;
     }
 }

@@ -40,7 +40,8 @@ enum class Instr_Names {
     LHU,
     SB,
     SH,
-    SW
+    SW,
+    BEQ
 };
 
 class Assembler {
@@ -68,7 +69,8 @@ class Assembler {
             {"lhu", Instr_Names::LHU},
             {"sb", Instr_Names::SB},
             {"sh", Instr_Names::SH},
-            {"sw", Instr_Names::SW}
+            {"sw", Instr_Names::SW},
+            {"beq", Instr_Names::BEQ}
         };
         // label string -> defined address
         std::unordered_map<std::string, int> labels;
@@ -76,11 +78,12 @@ class Assembler {
         std::vector<Instruction> instr_lines;
         //helper function, dealing with text input
         std::vector<std::string> get_tokens(std::string input_line);
-        uint32_t encode_instr(const Instruction &intr);
-        uint32_t encode_R_type(const Instruction &intr);
-        uint32_t encode_I_type(const Instruction &intr);
-        uint32_t encode_load_type(const Instruction &intr);
-        uint32_t encode_S_type(const Instruction &intr);
+        uint32_t encode_instr(const Instruction &instr, const uint32_t pc);
+        uint32_t encode_R_type(const Instruction &instr);
+        uint32_t encode_I_type(const Instruction &instr);
+        uint32_t encode_load_type(const Instruction &instr);
+        uint32_t encode_S_type(const Instruction &instr);
+        uint32_t encode_B_type(const Instruction &instr, const uint32_t pc);
         uint32_t get_funct3(const std::string &instr_name);
         uint32_t get_funct7(const std::string &instr_name);
     public:
