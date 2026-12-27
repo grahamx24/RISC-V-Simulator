@@ -56,6 +56,16 @@ uint32_t Assembler::get_funct3(const std::string &instr_name) {
             return 0b001;
         case Instr_Names::SW:
             return 0b010;
+        case Instr_Names::BNE:
+            return 0b001;
+        case Instr_Names::BLT:
+            return 0b100;
+        case Instr_Names::BGE:
+            return 0b101;
+        case Instr_Names::BLTU:
+            return 0b110;
+        case Instr_Names::BGEU:
+            return 0b111;
         default:
             return 0;
     }
@@ -81,7 +91,7 @@ void Assembler::first_pass() {
 
         // found a defined label
         if (tokens.size() == 1) {
-            labels[tokens[0]] = pc;
+            labels[tokens[0].substr(0, tokens[0].size() - 1)] = pc;
         }
         else if (tokens.size() == 3) { // for load instructions
             //strip comma from field1
@@ -141,7 +151,7 @@ uint32_t Assembler::encode_I_type(const Instruction &instr) {
     try {
         uint32_t rd = std::stoi(instr.field0);
         uint32_t r1 = std::stoi(instr.field1);
-        uint32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
+        int32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
         uint32_t opcode = 0b0010011;
 
         uint32_t funct3 = get_funct3(instr.name);
@@ -171,7 +181,7 @@ uint32_t Assembler::encode_load_type(const Instruction &instr) {
     try {
         uint32_t rd = std::stoi(instr.field0);
         uint32_t r1 = std::stoi(instr.field1);
-        uint32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
+        int32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
         uint32_t opcode = 0b0000011;
 
         uint32_t funct3 = get_funct3(instr.name);
@@ -193,7 +203,7 @@ uint32_t Assembler::encode_S_type(const Instruction &instr) {
     try {
         uint32_t rd = std::stoi(instr.field0);
         uint32_t r1 = std::stoi(instr.field1);
-        uint32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
+        int32_t immediate = is_num(instr.field2) ? std::stoi(instr.field2) : labels[instr.field2];
         uint32_t opcode = 0b0100011;
         
         uint32_t mask = 31;
@@ -222,26 +232,26 @@ uint32_t Assembler::encode_B_type(const Instruction &instr, const uint32_t pc) {
     try {
         uint32_t r0 = std::stoi(instr.field0);
         uint32_t r1 = std::stoi(instr.field1);
-        uint32_t offset = 0;
+        int32_t offset = 0;
         if (is_num(instr.field2)) {
             offset = std::stoi(instr.field2);
         }
         else {
-            uint32_t target = labels[instr.field2];
+            int32_t target = labels[instr.field2];
             offset = target - pc;
         }
         uint32_t opcode = 0b1100011;
         uint32_t funct3 = get_funct3(instr.name);
-
+        
         uint32_t instruction = 0;
         instruction |= opcode;
-        instruction |= ((offset >> 10) & 1) << 7;
+        instruction |= ((offset >> 11) & 1) << 7;
         instruction |= ((offset >> 1) & 15) << 8;
         instruction |= (funct3 << 12);
         instruction |= (r0 << 15);
         instruction |= (r1 << 20);
         instruction |= ((offset >> 5) & 63) << 25;
-        instruction |= ((offset >> 11) & 1) << 31;
+        instruction |= ((offset >> 12) & 1) << 31;
         
         return instruction;
     }
@@ -300,6 +310,16 @@ uint32_t Assembler::encode_instr(const Instruction &instr, const uint32_t pc) {
         case Instr_Names::SW:
             return encode_S_type(instr);
         case Instr_Names::BEQ:
+            return encode_B_type(instr, pc);
+        case Instr_Names::BNE:
+            return encode_B_type(instr, pc);
+        case Instr_Names::BLT:
+            return encode_B_type(instr, pc);
+        case Instr_Names::BGE:
+            return encode_B_type(instr, pc);
+        case Instr_Names::BLTU:
+            return encode_B_type(instr, pc);
+        case Instr_Names::BGEU:
             return encode_B_type(instr, pc);
         default:
             std::cout << "Unrecognized instruction\n";

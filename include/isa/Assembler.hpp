@@ -41,7 +41,12 @@ enum class Instr_Names {
     SB,
     SH,
     SW,
-    BEQ
+    BEQ,
+    BNE,
+    BLT,
+    BGE,
+    BLTU,
+    BGEU
 };
 
 class Assembler {
@@ -70,7 +75,12 @@ class Assembler {
             {"sb", Instr_Names::SB},
             {"sh", Instr_Names::SH},
             {"sw", Instr_Names::SW},
-            {"beq", Instr_Names::BEQ}
+            {"beq", Instr_Names::BEQ},
+            {"bne", Instr_Names::BNE},
+            {"blt", Instr_Names::BLT},
+            {"bge", Instr_Names::BGE},
+            {"bltu", Instr_Names::BLTU},
+            {"bgeu", Instr_Names::BGEU}
         };
         // label string -> defined address
         std::unordered_map<std::string, int> labels;
