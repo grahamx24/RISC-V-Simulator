@@ -83,10 +83,11 @@ uint32_t Assembler::get_funct7(const std::string &instr_name) {
     }
 }
 
-void Assembler::first_pass() {
+void Assembler::first_pass(std::string file_name) {
     size_t pc = 0;
     std::string line;
-    while (std::getline(std::cin, line)) {
+    std::ifstream file(file_name);
+    while (std::getline(file, line)) {
         std::vector<std::string> tokens = get_tokens(line);
 
         // found a defined label
@@ -125,6 +126,7 @@ void Assembler::first_pass() {
             pc += 4;
         }
     }
+    file.close();
 }
 
 uint32_t Assembler::encode_R_type(const Instruction &instr) {

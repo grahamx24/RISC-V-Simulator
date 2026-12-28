@@ -6,6 +6,7 @@
 #include <sstream>
 #include <stdint.h>
 #include <stdexcept>
+#include <fstream>
 
 struct Instruction {
     std::string name;
@@ -100,6 +101,6 @@ class Assembler {
         uint32_t get_funct7(const std::string &instr_name);
     public:
         Assembler();
-        void first_pass();
+        void first_pass(std::string file_name);
         void second_pass();
 };
