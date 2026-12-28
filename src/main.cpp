@@ -12,6 +12,5 @@ int main(int argc, char **argv) {
     std::string file_name = argv[1];
 
     Assembler a;
-    a.first_pass(file_name);
-    a.second_pass();
+    a.assemble_program(file_name);
 }

@@ -99,8 +99,9 @@ class Assembler {
         uint32_t encode_B_type(const Instruction &instr, const uint32_t pc);
         uint32_t get_funct3(const std::string &instr_name);
         uint32_t get_funct7(const std::string &instr_name);
-    public:
-        Assembler();
         void first_pass(std::string file_name);
         void second_pass();
+    public:
+        Assembler();
+        void assemble_program(std::string file_name);
 };

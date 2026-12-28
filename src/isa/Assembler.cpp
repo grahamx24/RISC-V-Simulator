@@ -354,3 +354,8 @@ std::vector<std::string> Assembler::get_tokens(std::string input_line) {
 
     return tokens;
 }
+
+void Assembler::assemble_program(std::string file_name) {
+    first_pass(file_name);
+    second_pass();
+}
