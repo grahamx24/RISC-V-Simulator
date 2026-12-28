@@ -4,7 +4,7 @@ bool is_num(std::string s) {
     if (s.empty()) return false;
 
     size_t i = 0;
-    if (s[0] == 's' && s.size() > 1) {i++;}
+    if (s[0] == '-' && s.size() > 1) {i++;}
     while (i < s.size()) {
         if (!std::isdigit(s[i])) {
             return false;
@@ -91,7 +91,13 @@ void Assembler::first_pass() {
 
         // found a defined label
         if (tokens.size() == 1) {
-            labels[tokens[0].substr(0, tokens[0].size() - 1)] = pc;
+            if (tokens[0] == "nop") {
+                // same function as a NOP instruction
+                instr_lines.emplace_back("addi", "0", "0", "0");
+            }
+            else {
+                labels[tokens[0].substr(0, tokens[0].size() - 1)] = pc;
+            }
         }
         else if (tokens.size() == 3) { // for load instructions
             //strip comma from field1

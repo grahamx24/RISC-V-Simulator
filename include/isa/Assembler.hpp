@@ -46,7 +46,8 @@ enum class Instr_Names {
     BLT,
     BGE,
     BLTU,
-    BGEU
+    BGEU,
+    NOP
 };
 
 class Assembler {
@@ -80,7 +81,8 @@ class Assembler {
             {"blt", Instr_Names::BLT},
             {"bge", Instr_Names::BGE},
             {"bltu", Instr_Names::BLTU},
-            {"bgeu", Instr_Names::BGEU}
+            {"bgeu", Instr_Names::BGEU},
+            {"nop", Instr_Names::NOP}
         };
         // label string -> defined address
         std::unordered_map<std::string, int> labels;
