@@ -5,8 +5,8 @@
 
 class Registers {
     private:
-        std::array<int32_t, 32> registers = {};
+        std::array<uint32_t, 32> registers = {};
     public:
         uint32_t read_reg(uint8_t reg);
-        void write_reg(uint8_t reg, int32_t value);
+        void write_reg(uint8_t reg, uint32_t value);
 };

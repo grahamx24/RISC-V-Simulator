@@ -13,7 +13,7 @@ uint32_t Registers::read_reg(uint8_t reg) {
     return registers[reg];
 }
 
-void Registers::write_reg(uint8_t reg, int32_t value) {
+void Registers::write_reg(uint8_t reg, uint32_t value) {
     if (reg > 31 || reg < 0) {
         std::cout << "Invalid Register Access\n";
         exit(1);
