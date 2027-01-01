@@ -335,10 +335,11 @@ uint32_t Assembler::encode_instr(const Instruction &instr, const uint32_t pc) {
     }
 }
 
-void Assembler::second_pass() {
+void Assembler::second_pass(CPU* cpu) {
     size_t pc = 0;
     for (int i = 0; i < instr_lines.size(); i++) {
-        std::cout << std::hex << encode_instr(instr_lines[pc / 4], pc) << std::endl;
+        // std::cout << std::hex << encode_instr(instr_lines[pc / 4], pc) << std::endl;
+        cpu->add_instruction(encode_instr(instr_lines[pc / 4], pc), pc);
         pc += 4;
     }
 }
@@ -355,7 +356,7 @@ std::vector<std::string> Assembler::get_tokens(std::string input_line) {
     return tokens;
 }
 
-void Assembler::assemble_program(std::string file_name) {
+void Assembler::assemble_program(std::string file_name, CPU* cpu) {
     first_pass(file_name);
-    second_pass();
+    second_pass(cpu);
 }

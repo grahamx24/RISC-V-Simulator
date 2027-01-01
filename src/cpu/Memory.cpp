@@ -1,7 +1,7 @@
-#include "include/cpu/Memory.hpp"
+#include "cpu/Memory.hpp"
 
 
-explicit Memory::Memory(size_t size) : memory(size, 0) {}
+Memory::Memory(size_t size) : memory(size, 0) {}
 
 uint8_t Memory::read_byte(uint32_t address) {
     if (address >= memory.size() || address < 0) {
@@ -66,7 +66,7 @@ void Memory::write_word(uint32_t address, uint32_t value) {
         std::cout << "Invalid Memory Access\n";
         exit(1);
     }
-    
+
     memory[address] = value;
     value >>= 8;
     memory[address + 1] = value;

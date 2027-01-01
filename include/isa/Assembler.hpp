@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <stdexcept>
 #include <fstream>
+#include "cpu/CPUFactory.hpp"
 
 struct Instruction {
     std::string name;
@@ -100,8 +101,8 @@ class Assembler {
         uint32_t get_funct3(const std::string &instr_name);
         uint32_t get_funct7(const std::string &instr_name);
         void first_pass(std::string file_name);
-        void second_pass();
+        void second_pass(CPU* cpu);
     public:
         Assembler();
-        void assemble_program(std::string file_name);
+        void assemble_program(std::string file_name, CPU* cpu);
 };
